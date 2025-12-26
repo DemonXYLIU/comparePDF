@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="PDF 对比工具 - 找出两个 PDF 文件之间的差异">
+    <title>PDF 对比工具</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- 顶部导航栏 -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="12" y1="18" x2="12" y2="12"></line>
+                        <line x1="9" y1="15" x2="15" y2="15"></line>
+                    </svg>
+                    <h1>PDF 对比工具</h1>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-icon" id="themeToggle" title="切换主题">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="5"></circle>
+                            <line x1="12" y1="1" x2="12" y2="3"></line>
+                            <line x1="12" y1="21" x2="12" y2="23"></line>
+                            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                            <line x1="1" y1="12" x2="3" y2="12"></line>
+                            <line x1="21" y1="12" x2="23" y2="12"></line>
+                            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <!-- 上传区域 -->
+            <section class="upload-section" id="uploadSection">
+                <div class="upload-container">
+                    <div class="upload-box" id="uploadBox1">
+                        <input type="file" id="file1" accept=".pdf" hidden>
+                        <div class="upload-placeholder">
+                            <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                <polyline points="14 2 14 8 20 8"></polyline>
+                                <line x1="12" y1="18" x2="12" y2="12"></line>
+                                <line x1="9" y1="15" x2="15" y2="15"></line>
+                            </svg>
+                            <p class="upload-text">点击或拖拽上传</p>
+                            <p class="upload-hint">第一个 PDF 文件（原始版本）</p>
+                        </div>
+                        <div class="file-info" hidden>
+                            <span class="file-name"></span>
+                            <button class="btn-remove" title="移除文件">×</button>
+                        </div>
+                    </div>
+
+                    <div class="upload-divider">
+                        <div class="divider-line"></div>
+                        <span class="divider-text">VS</span>
+                        <div class="divider-line"></div>
+                    </div>
+
+                    <div class="upload-box" id="uploadBox2">
+                        <input type="file" id="file2" accept=".pdf" hidden>
+                        <div class="upload-placeholder">
+                            <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                <polyline points="14 2 14 8 20 8"></polyline>
+                                <line x1="12" y1="18" x2="12" y2="12"></line>
+                                <line x1="9" y1="15" x2="15" y2="15"></line>
+                            </svg>
+                            <p class="upload-text">点击或拖拽上传</p>
+                            <p class="upload-hint">第二个 PDF 文件（修改版本）</p>
+                        </div>
+                        <div class="file-info" hidden>
+                            <span class="file-name"></span>
+                            <button class="btn-remove" title="移除文件">×</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="compare-actions">
+                    <button class="btn btn-primary" id="compareBtn" disabled>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="16 3 21 3 21 8"></polyline>
+                            <line x1="4" y1="20" x2="21" y2="3"></line>
+                            <polyline points="21 16 21 21 16 21"></polyline>
+                            <line x1="15" y1="15" x2="21" y2="21"></line>
+                            <line x1="4" y1="4" x2="9" y2="9"></line>
+                        </svg>
+                        开始对比
+                    </button>
+                </div>
+            </section>
+
+            <!-- 加载状态 -->
+            <section class="loading-section" id="loadingSection" hidden>
+                <div class="loading-spinner"></div>
+                <p class="loading-text">正在分析 PDF 差异...</p>
+            </section>
+
+            <!-- 对比结果区域 -->
+            <section class="result-section" id="resultSection" hidden>
+                <!-- 工具栏 -->
+                <div class="toolbar">
+                    <div class="toolbar-left">
+                        <button class="btn btn-outline" id="backBtn">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="19" y1="12" x2="5" y2="12"></line>
+                                <polyline points="12 19 5 12 12 5"></polyline>
+                            </svg>
+                            返回
+                        </button>
+                        <div class="result-summary">
+                            <span id="summaryText">共 0 页，发现 0 处差异</span>
+                        </div>
+                    </div>
+                    <div class="toolbar-center">
+                        <div class="view-toggle">
+                            <button class="btn btn-toggle active" data-view="side_by_side">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="3" y="3" width="7" height="18"></rect>
+                                    <rect x="14" y="3" width="7" height="18"></rect>
+                                </svg>
+                                左右对比
+                            </button>
+                            <button class="btn btn-toggle" data-view="merged">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                                    <line x1="3" y1="12" x2="21" y2="12"></line>
+                                </svg>
+                                合并视图
+                            </button>
+                        </div>
+                    </div>
+                    <div class="toolbar-right">
+                        <div class="page-nav">
+                            <button class="btn btn-icon" id="prevPage" title="上一页">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="15 18 9 12 15 6"></polyline>
+                                </svg>
+                            </button>
+                            <span class="page-info">
+                                <span id="currentPage">1</span> / <span id="totalPages">1</span>
+                            </span>
+                            <button class="btn btn-icon" id="nextPage" title="下一页">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="9 18 15 12 9 6"></polyline>
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="zoom-controls">
+                            <button class="btn btn-icon" id="zoomOut" title="缩小">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="11" cy="11" r="8"></circle>
+                                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                                    <line x1="8" y1="11" x2="14" y2="11"></line>
+                                </svg>
+                            </button>
+                            <span class="zoom-level" id="zoomLevel">100%</span>
+                            <button class="btn btn-icon" id="zoomIn" title="放大">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="11" cy="11" r="8"></circle>
+                                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                                    <line x1="11" y1="8" x2="11" y2="14"></line>
+                                    <line x1="8" y1="11" x2="14" y2="11"></line>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 对比视图 -->
+                <div class="compare-view" id="compareView">
+                    <!-- 左右分栏模式 -->
+                    <div class="split-view" id="splitView">
+                        <div class="split-pane left-pane" id="leftPane">
+                            <div class="pane-header">原始文档</div>
+                            <div class="pane-content" id="leftPaneContent">
+                                <img class="compare-image" id="leftImage" alt="原始文档">
+                            </div>
+                        </div>
+                        <div class="split-divider"></div>
+                        <div class="split-pane right-pane" id="rightPane">
+                            <div class="pane-header">修改文档</div>
+                            <div class="pane-content" id="rightPaneContent">
+                                <img class="compare-image" id="rightImage" alt="修改文档">
+                            </div>
+                        </div>
+                    </div>
+                    <!-- 合并视图模式 -->
+                    <div class="merged-view" id="mergedView" style="display: none;">
+                        <div class="compare-canvas-container">
+                            <img class="compare-image" id="mergedImage" alt="合并对比">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 差异列表 -->
+                <div class="diff-panel" id="diffPanel">
+                    <div class="diff-panel-header">
+                        <h3>差异列表</h3>
+                        <button class="btn btn-icon" id="togglePanel" title="收起">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="18 15 12 9 6 15"></polyline>
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="diff-list" id="diffList">
+                        <!-- 动态填充 -->
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- 页脚 -->
+        <footer class="footer">
+            <p>PDF 对比工具 &copy; 2024</p>
+        </footer>
+    </div>
+
+    <script src="/static/js/main.js"></script>
+</body>
+</html>
